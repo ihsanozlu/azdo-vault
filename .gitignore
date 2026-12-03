@@ -1,5 +1,6 @@
 # binaries
 azdo-vault
+azdo-vault-*
 
 # generated shell completions
 *.bash
