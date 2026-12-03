@@ -6,9 +6,9 @@ COMMIT=$(git rev-parse --short HEAD)
 DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
 LDFLAGS="-s -w \
-  -X azdo-vault/cmd.Version=${VERSION} \
-  -X azdo-vault/cmd.Commit=${COMMIT} \
-  -X azdo-vault/cmd.BuildDate=${DATE}"
+  -X github.com/ihsanozlu/azdo-vault/cmd.Version=${VERSION} \
+  -X github.com/ihsanozlu/azdo-vault/cmd.Commit=${COMMIT} \
+  -X github.com/ihsanozlu/azdo-vault/cmd.BuildDate=${DATE}"
 
 echo "Building azdo-vault ${VERSION} (${COMMIT})"
 

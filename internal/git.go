@@ -17,21 +17,6 @@ func MirrorClone(url, dest string) error {
 	return cmd.Run()
 }
 
-// func MirrorPush(localPath, remoteURL string) error {
-
-// 	cmd := exec.Command("git",
-// 		"--git-dir", localPath,
-// 		"push",
-// 		"--mirror",
-// 		remoteURL,
-// 	)
-
-// 	cmd.Stdout = os.Stdout
-// 	cmd.Stderr = os.Stderr
-
-// 	return cmd.Run()
-// }
-
 func PushAllAndTags(localPath, remoteURL string) error {
 
 	pushAll := exec.Command(

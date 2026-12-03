@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"azdo-vault/internal"
+	"github.com/ihsanozlu/azdo-vault/internal"
 )
 
 func mustLoadConfig() (*internal.Config, error) {

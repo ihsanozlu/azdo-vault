@@ -236,7 +236,7 @@ func remapBuildDefinitionRepo(
 
 	// If the exported def doesn't contain repo name, resolve from source repo id
 	if repoName == "" && repoID != "" {
-		n, err := GetRepoNameByID(sourceOrgURL, sourceProject, repoID)
+		n, err := GetRepoNameByID_AzRepos(sourceOrgURL, sourceProject, repoID)
 		if err != nil {
 			return "", "", fmt.Errorf("repo name not found (id='%s'): %w", repoID, err)
 		}

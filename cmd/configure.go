@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"azdo-vault/internal"
+	"github.com/ihsanozlu/azdo-vault/internal"
 
 	"github.com/spf13/cobra"
 )

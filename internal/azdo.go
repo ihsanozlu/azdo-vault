@@ -126,30 +126,14 @@ func GetRepoNameByID_AzRepos(orgURL, project, repoID string) (string, error) {
 }
 
 func GetRepoNameByID_Rest(orgURL, project, repoID, resourceGUID string) (string, error) {
-	uri := fmt.Sprintf("%s/%s/_apis/git/repositories/%s?api-version=7.1", orgURL, project, repoID)
-
-	cmd := exec.Command("az", "rest",
-		"--method", "get",
-		"--uri", uri,
-		"--resource", resourceGUID,
-		"--output", "json",
-		"--only-show-errors",
-	)
-
-	out, err := cmd.CombinedOutput()
+	r, err := GetRepoByID(orgURL, project, repoID, resourceGUID)
 	if err != nil {
-		return "", fmt.Errorf("az rest git repo by id failed: %w\n%s", err, string(out))
+		return "", err
 	}
-
-	var obj map[string]any
-	if err := json.Unmarshal(out, &obj); err != nil {
-		return "", fmt.Errorf("parse git repo JSON failed: %w\nRaw:\n%s", err, string(out))
+	if r.Name == "" {
+		return "", fmt.Errorf("git repo response for id %s has no name", repoID)
 	}
-
-	if n, ok := obj["name"].(string); ok {
-		return n, nil
-	}
-	return "", fmt.Errorf("git repo response has no name. Raw:\n%s", string(out))
+	return r.Name, nil
 }
 
 func ResolveSourceRepoNameByID(orgURL, project, repoID, resourceGUID string) (string, error) {
@@ -159,24 +143,6 @@ func ResolveSourceRepoNameByID(orgURL, project, repoID, resourceGUID string) (st
 	}
 	// fallback to REST
 	return GetRepoNameByID_Rest(orgURL, project, repoID, resourceGUID)
-}
-
-// Get repo name by repo ID (GUID) using az repos show --id
-// Works across org/project as long as you call it against the correct org/project.
-func GetRepoNameByID(orgURL, project, repoID string) (string, error) {
-	cmd := exec.Command("az", "repos", "show",
-		"--organization", orgURL,
-		"--project", project,
-		"--id", repoID,
-		"--query", "name",
-		"-o", "tsv",
-	)
-
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		return "", fmt.Errorf("az repos show --id failed: %w\n%s", err, string(out))
-	}
-	return strings.TrimSpace(string(out)), nil
 }
 
 func GetRepoByID(orgURL, project, repoID, resourceGUID string) (*Repo, error) {
