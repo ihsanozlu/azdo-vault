@@ -13,7 +13,7 @@ func BackupWikis(orgURL, project, backupPath string, selected []string, resource
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(backupPath, 0755); err != nil {
+	if err := os.MkdirAll(backupPath, backupDirPerm); err != nil {
 		return err
 	}
 
@@ -42,7 +42,7 @@ func BackupWikis(orgURL, project, backupPath string, selected []string, resource
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(fp, b, 0644); err != nil {
+		if err := os.WriteFile(fp, b, backupFilePerm); err != nil {
 			return err
 		}
 		fmt.Println("✔ Backed up wiki metadata:", w.Name, "type=", w.Type)

@@ -155,7 +155,7 @@ func BackupBranchPolicies(
 		return nil
 	}
 
-	if err := os.MkdirAll(backupPath, 0755); err != nil {
+	if err := os.MkdirAll(backupPath, backupDirPerm); err != nil {
 		return err
 	}
 
@@ -198,7 +198,7 @@ func BackupBranchPolicies(
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(fp, data, 0644); err != nil {
+		if err := os.WriteFile(fp, data, backupFilePerm); err != nil {
 			return err
 		}
 

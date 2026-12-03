@@ -148,7 +148,7 @@ func BackupVariableGroups(orgURL, project, backupPath string, selectedGroups []s
 		return nil
 	}
 
-	err = os.MkdirAll(backupPath, 0755)
+	err = os.MkdirAll(backupPath, backupDirPerm)
 	if err != nil {
 		return err
 	}
@@ -171,7 +171,7 @@ func BackupVariableGroups(orgURL, project, backupPath string, selectedGroups []s
 			return err
 		}
 
-		err = os.WriteFile(filePath, data, 0644)
+		err = os.WriteFile(filePath, data, backupFilePerm)
 		if err != nil {
 			return err
 		}

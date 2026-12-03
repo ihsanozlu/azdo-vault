@@ -8,7 +8,7 @@ import (
 )
 
 func MirrorClone(url, dest string) error {
-	if err := os.MkdirAll(filepath.Dir(dest), 0755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(dest), backupDirPerm); err != nil {
 		return err
 	}
 	cmd := exec.Command("git", "clone", "--mirror", url, dest)
