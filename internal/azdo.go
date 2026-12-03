@@ -47,17 +47,32 @@ func RepoExists(orgURL, project, name string) (bool, error) {
 		"--project", project,
 		"--output", "json")
 
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+
 	out, err := cmd.Output()
 	if err != nil {
-		return false, nil // assume not exists
+		if isRepoNotFound(stderr.String()) {
+			return false, nil
+		}
+		// auth, network, wrong org/project: don't let callers treat these as "missing"
+		return false, fmt.Errorf("az repos show %s failed: %w\n%s", name, err, stderr.String())
 	}
 
 	var repo AzureRepo
 	if err := json.Unmarshal(out, &repo); err != nil {
-		return false, nil
+		return false, fmt.Errorf("parse az repos show output for %s failed: %w", name, err)
 	}
 
-	return repo.Name == name, nil
+	return strings.EqualFold(repo.Name, name), nil
+}
+
+// isRepoNotFound reports whether az CLI output means the repository does not exist.
+// TF401019 is the Azure DevOps error for an unknown repository name or id.
+func isRepoNotFound(azOutput string) bool {
+	s := strings.ToLower(azOutput)
+	return strings.Contains(s, "tf401019") ||
+		(strings.Contains(s, "repository") && strings.Contains(s, "does not exist"))
 }
 
 func CreateRepo(orgURL, project, name string) error {
@@ -215,11 +230,22 @@ func azRestWithBody(method, uri, resourceGUID string, body string) ([]byte, erro
 }
 
 func ExtractOrgName(orgURL string) (string, error) {
-	s := strings.TrimSpace(strings.TrimRight(orgURL, "/"))
-	s = strings.TrimPrefix(s, "https://dev.azure.com/")
-	s = strings.TrimPrefix(s, "http://dev.azure.com/")
-	s = strings.TrimPrefix(s, "https://vssps.dev.azure.com/")
-	s = strings.TrimPrefix(s, "http://vssps.dev.azure.com/")
+	s := strings.TrimSpace(orgURL)
+	s = strings.TrimPrefix(s, "https://")
+	s = strings.TrimPrefix(s, "http://")
+	s = strings.TrimPrefix(s, "vssps.")
+
+	// legacy https://{org}.visualstudio.com
+	if host, _, _ := strings.Cut(s, "/"); strings.HasSuffix(host, ".visualstudio.com") {
+		if org := strings.TrimSuffix(host, ".visualstudio.com"); org != "" && !strings.Contains(org, ".") {
+			return org, nil
+		}
+	}
+
+	if !strings.HasPrefix(s, "dev.azure.com/") {
+		return "", fmt.Errorf("could not extract org name from url: %s", orgURL)
+	}
+	s = strings.TrimPrefix(s, "dev.azure.com/")
 
 	if i := strings.Index(s, "/"); i >= 0 {
 		s = s[:i]
