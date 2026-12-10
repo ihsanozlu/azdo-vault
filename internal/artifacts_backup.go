@@ -14,14 +14,14 @@ func BackupArtifactsFeeds(orgURL, project, backupPath, resourceGUID string) erro
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(backupPath, 0755); err != nil {
+	if err := os.MkdirAll(backupPath, backupDirPerm); err != nil {
 		return err
 	}
 
 	for _, f := range feeds {
 		fp := filepath.Join(backupPath, safeFeedFile(f.Name))
 		b, _ := json.MarshalIndent(f, "", "  ")
-		if err := os.WriteFile(fp, b, 0644); err != nil {
+		if err := os.WriteFile(fp, b, backupFilePerm); err != nil {
 			return err
 		}
 		fmt.Println("✔ Backed up feed:", f.Name)

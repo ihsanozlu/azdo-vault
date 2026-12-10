@@ -1,0 +1,47 @@
+version: 2
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./...
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w
+      - -X github.com/ihsanozlu/azdo-vault/cmd.Version={{ .Tag }}
+      - -X github.com/ihsanozlu/azdo-vault/cmd.Commit={{ .ShortCommit }}
+      - -X github.com/ihsanozlu/azdo-vault/cmd.BuildDate={{ .Date }}
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [README.md, LICENSE]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude: ["^docs:", "^test:", "^Merge "]
+
+# Pushes Formula/azdo-vault.rb to ihsanozlu/homebrew-azdo-vault on every release.
+brews:
+  - name: azdo-vault
+    repository:
+      owner: ihsanozlu
+      name: homebrew-azdo-vault
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Formula
+    homepage: https://github.com/ihsanozlu/azdo-vault
+    description: Cross-organization Azure DevOps backup and migration CLI
+    license: MIT
+    install: |
+      bin.install "azdo-vault"
+    test: |
+      assert_match "azdo-vault", shell_output("#{bin}/azdo-vault version")

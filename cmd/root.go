@@ -8,17 +8,15 @@ import (
 )
 
 var rootCmd = &cobra.Command{
-	Use:          "azdo-vault",
-	Short:        "AzDO Vault is a cross-organization Azure DevOps backup & migration CLI.",
-	SilenceUsage: true,
+	Use:           "azdo-vault",
+	Short:         "AzDO Vault is a cross-organization Azure DevOps backup & migration CLI.",
+	SilenceUsage:  true,
+	SilenceErrors: true, // Execute prints the error once, to stderr
 }
 
 func Execute() {
 	if err := rootCmd.Execute(); err != nil {
-		fmt.Println(err)
+		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
-}
-
-func init() {
 }

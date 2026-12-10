@@ -38,8 +38,13 @@ func LoadConfig() (*Config, error) {
 
 func SaveConfig(cfg *Config) error {
 	path := configPath()
-	os.MkdirAll(filepath.Dir(path), 0700)
-	data, _ := json.MarshalIndent(cfg, "", "  ")
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		return fmt.Errorf("create config dir: %w", err)
+	}
+	data, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return fmt.Errorf("encode config: %w", err)
+	}
 	return os.WriteFile(path, data, 0600)
 }
 

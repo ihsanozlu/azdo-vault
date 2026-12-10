@@ -46,6 +46,12 @@ Key goals:
 
 ## Installation
 
+### Go
+
+```bash
+go install github.com/ihsanozlu/azdo-vault@latest
+```
+
 ### From source
 
 ```bash
@@ -254,6 +260,19 @@ AzDO Vault is designed to be **safe to re-run**:
 * Mappings (queues, identities, repos) are resolved dynamically
 
 Some operations (like branch policies) may skip items if dependencies cannot be resolved.
+
+---
+
+## Releasing
+
+Releases are built by [GoReleaser](https://goreleaser.com) in GitHub Actions. Pushing a `v*` tag builds darwin/linux binaries, publishes the GitHub release with checksums, and updates the Homebrew formula in `ihsanozlu/homebrew-azdo-vault`.
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+Local test build (nothing is published): `goreleaser release --snapshot --clean`
 
 ---
 

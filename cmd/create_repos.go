@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"azdo-vault/internal"
+	"github.com/ihsanozlu/azdo-vault/internal"
 
 	"github.com/spf13/cobra"
 )
@@ -83,7 +83,10 @@ var createReposCmd = &cobra.Command{
 
 		for _, repo := range repoNames {
 
-			exists, _ := internal.RepoExists(targetOrgCfg.URL, targetProject, repo)
+			exists, err := internal.RepoExists(targetOrgCfg.URL, targetProject, repo)
+			if err != nil {
+				return fmt.Errorf("could not check whether repo %s exists: %w", repo, err)
+			}
 			if exists {
 				fmt.Println("✔ Already exists:", repo)
 				continue

@@ -1,6 +1,6 @@
 package main
 
-import "azdo-vault/cmd"
+import "github.com/ihsanozlu/azdo-vault/cmd"
 
 func main() {
 	cmd.Execute()
